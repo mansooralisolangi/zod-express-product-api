@@ -28,41 +28,24 @@ export interface IProduct extends Document {
   price: number;
   category: string;
   tags?: string[];
-
+  isDeleted?: boolean;
+  deletedAt?: Date;
 }
 
 const productSchema = new Schema<IProduct>(
   {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
+    name: { type: String, required: true, trim: true },
+    description: { type: String, trim: true },
+    price: { type: Number, required: true, min: 0 },
+    category: { type: String, required: true },
+    tags: { type: [String], default: [] },
 
-    description: {
-      type: String,
-      trim: true,
-    },
-
-    price: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-
-    category: {
-      type: String,
-      required: true,
-    },
-
-    tags: {
-      type: [String],
-      default: [],
-    },
+    // Soft delete fields
+    isDeleted: { type: Boolean, default: false },
+    deletedAt: { type: Date },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
 export default model<IProduct>("Product", productSchema);
+

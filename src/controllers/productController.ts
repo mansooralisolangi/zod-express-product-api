@@ -147,6 +147,38 @@ export const updateProduct = async (req: Request, res: Response) => {
 };
 
 // delete data code 
+// export const deleteProduct = async (req: Request, res: Response) => {
+//   try {
+//     const { success, error, data } = ProductParamSchema.safeParse(req.params);
+
+//     if (!success) {
+//       return res.status(400).json({
+//         success: false,
+//         message: error.issues[0].message,
+//       });
+//     }
+
+//     const product = await Product.findByIdAndDelete(data.id);
+
+//     if (!product) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Product not found",
+//       });
+//     }
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Product deleted successfully",
+//     });
+//   } catch (error: any) {
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
 export const deleteProduct = async (req: Request, res: Response) => {
   try {
     const { success, error, data } = ProductParamSchema.safeParse(req.params);
@@ -158,18 +190,23 @@ export const deleteProduct = async (req: Request, res: Response) => {
       });
     }
 
-    const product = await Product.findByIdAndDelete(data.id);
+    const product = await Product.findById(data.id);
 
-    if (!product) {
+    if (!product || product.isDeleted) {
       return res.status(404).json({
         success: false,
         message: "Product not found",
       });
     }
 
+    // Soft delete
+    product.isDeleted = true;
+    product.deletedAt = new Date();
+    await product.save();
+
     return res.status(200).json({
       success: true,
-      message: "Product deleted successfully",
+      message: "Product soft deleted successfully",
     });
   } catch (error: any) {
     return res.status(500).json({
